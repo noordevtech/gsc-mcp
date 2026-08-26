@@ -55,3 +55,8 @@ site/
 FORK_ANALYSIS.md
 MCP_LEARNINGS.md
 fork-review.html
+
+# Cloudflare Worker
+worker/node_modules/
+worker/.wrangler/
+worker/dist/
