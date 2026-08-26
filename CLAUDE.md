@@ -65,6 +65,23 @@ pytest test_gsc_server.py -v
 
 No credentials needed — all Google API calls are mocked with `unittest.mock`.
 
+## Cloudflare Workers deployment
+
+`worker/` holds a TypeScript port of the same server that runs on Cloudflare Workers
+(`gsc_server.py` itself cannot — Pyodide has no `httplib2`/sockets for `google-api-python-client`).
+It exposes the identical 20 tools over MCP Streamable HTTP at `POST /mcp`, plus the legacy
+`GET /sse` transport. Auth is service-account only, with the JWT signed via WebCrypto.
+
+```bash
+cd worker && npm install && npm test
+npx wrangler secret put GSC_KEY_JSON   # the service account JSON key, verbatim
+npx wrangler deploy
+```
+
+**When you change a tool in `gsc_server.py`, mirror it in `worker/src/tools.ts`** — the two are
+kept behaviour-identical, and `worker/test/tools.test.ts` pins the shared output shapes. See
+`worker/README.md` for the full mapping.
+
 ## Docker
 
 ```bash

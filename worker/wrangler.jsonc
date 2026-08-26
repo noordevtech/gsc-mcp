@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gsc-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "observability": { "enabled": true },
+
+  // Durable Object backing the legacy HTTP+SSE transport (GET /sse + POST /messages).
+  // Streamable HTTP (POST /mcp) is stateless and does not use this.
+  "durable_objects": {
+    "bindings": [{ "name": "SSE_SESSION", "class_name": "SseSession" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SseSession"] }],
+
+  "vars": {
+    // Same semantics as the Python server's environment variables.
+    "GSC_DATA_STATE": "all",
+    "GSC_ALLOW_DESTRUCTIVE": "false"
+  }
+
+  // Secrets (set with `wrangler secret put <NAME>`), never in this file:
+  //   GSC_KEY_JSON   - the service account JSON key, verbatim (required)
+  //   MCP_AUTH_TOKEN - optional bearer token required on every MCP request
+}
